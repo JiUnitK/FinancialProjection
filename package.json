@@ -1,0 +1,7 @@
+{
+  "name": "financial-projection",
+  "private": true,
+  "scripts": {
+    "test": "node --test --test-isolation=none"
+  }
+}
