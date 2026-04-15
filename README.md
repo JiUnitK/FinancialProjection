@@ -38,7 +38,8 @@ It models a phase-based path to financial independence, with assumptions for:
 
 - current portfolio value
 - current household expenses
-- base income
+- pre-tax base salary
+- estimated base-salary tax rate
 - RSU compensation
 - a temporary job gap
 - a future role with different income characteristics
@@ -78,8 +79,8 @@ Use the sliders to test scenario changes such as:
 
 - RSU tax treatment
 - length of a job gap
-- future monthly take-home pay
-- future annual RSU value
+- future pre-tax base salary
+- future pre-tax annual RSU value
 - expected annual investment returns
 - retirement spending assumptions
 

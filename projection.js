@@ -9,22 +9,37 @@
     return Math.round(value * 10) / 10;
   }
 
+  function calculateMonthlyBaseTakeHome(annualBaseSalary, taxRate) {
+    return annualBaseSalary * (1 - taxRate) / 12;
+  }
+
   function calculatePhaseMonthlySavings(baseline, scenario) {
     const household = baseline.household;
     const income = baseline.income;
 
-    const rsuNetMonthly = income.auroraAnnualRsuValue * (1 - scenario.auroraRsuTaxRate) / 12;
+    const jhCurrentMonthlyBaseTakeHome =
+      calculateMonthlyBaseTakeHome(income.jhCurrentAnnualBaseSalary, income.baseSalaryTaxRate);
+    const monicaMonthlyBaseTakeHome =
+      calculateMonthlyBaseTakeHome(income.monicaAnnualBaseSalary, income.baseSalaryTaxRate);
+    const futureJhMonthlyBaseTakeHome =
+      calculateMonthlyBaseTakeHome(scenario.futureJhAnnualBaseSalary, income.baseSalaryTaxRate);
+    const auroraRsuNetMonthly = income.auroraAnnualRsuValue * (1 - scenario.rsuTaxRate) / 12;
+    const futureRsuNetMonthly = scenario.futureAnnualRsuValue * (1 - scenario.rsuTaxRate) / 12;
     const phase1MonthlySavings =
-      income.jhCurrentMonthlyBaseTakeHome + rsuNetMonthly + income.monicaMonthlyTakeHome - household.monthlyExpenses;
-    const phase2MonthlySavings = income.monicaMonthlyTakeHome - household.monthlyExpenses;
+      jhCurrentMonthlyBaseTakeHome + auroraRsuNetMonthly + monicaMonthlyBaseTakeHome - household.monthlyExpenses;
+    const phase2MonthlySavings = monicaMonthlyBaseTakeHome - household.monthlyExpenses;
     const phase3MonthlySavings =
-      scenario.futureJhMonthlyBaseTakeHome +
-      income.monicaMonthlyTakeHome +
-      scenario.futureAnnualRsuAfterTax / 12 -
+      futureJhMonthlyBaseTakeHome +
+      monicaMonthlyBaseTakeHome +
+      futureRsuNetMonthly -
       household.monthlyExpenses;
 
     return {
-      rsuNetMonthly,
+      jhCurrentMonthlyBaseTakeHome,
+      monicaMonthlyBaseTakeHome,
+      futureJhMonthlyBaseTakeHome,
+      auroraRsuNetMonthly,
+      futureRsuNetMonthly,
       phase1MonthlySavings,
       phase2MonthlySavings,
       phase3MonthlySavings
@@ -94,6 +109,7 @@
   }
 
   return {
+    calculateMonthlyBaseTakeHome,
     calculatePhaseMonthlySavings,
     calculateProjection
   };

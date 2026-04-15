@@ -23,13 +23,18 @@ function fmtInt(n) {
   return Math.round(n).toLocaleString();
 }
 
+function fmtAnnual(n) {
+  return n === 0 ? '$0' : '$' + Math.round(n / 1000) + 'k';
+}
+
 function syncBaselineInputs() {
   document.getElementById('basePortfolio').value = currentBaseline.household.currentPortfolio;
   document.getElementById('baseExpenses').value = currentBaseline.household.monthlyExpenses;
   document.getElementById('baseJhAge').value = currentBaseline.household.jhCurrentAge;
   document.getElementById('baseFiMultiple').value = currentBaseline.household.fiMultiple;
-  document.getElementById('baseJhIncome').value = currentBaseline.income.jhCurrentMonthlyBaseTakeHome;
-  document.getElementById('baseMonIncome').value = currentBaseline.income.monicaMonthlyTakeHome;
+  document.getElementById('baseJhSalary').value = currentBaseline.income.jhCurrentAnnualBaseSalary;
+  document.getElementById('baseMonSalary').value = currentBaseline.income.monicaAnnualBaseSalary;
+  document.getElementById('baseSalaryTax').value = Math.round(currentBaseline.income.baseSalaryTaxRate * 100);
   document.getElementById('baseAuroraRsu').value = currentBaseline.income.auroraAnnualRsuValue;
   document.getElementById('baseP1Duration').value = currentBaseline.phases.phase1DurationMonths;
 }
@@ -39,8 +44,9 @@ function applyBaselineInputs() {
   currentBaseline.household.monthlyExpenses = +document.getElementById('baseExpenses').value;
   currentBaseline.household.jhCurrentAge = +document.getElementById('baseJhAge').value;
   currentBaseline.household.fiMultiple = +document.getElementById('baseFiMultiple').value;
-  currentBaseline.income.jhCurrentMonthlyBaseTakeHome = +document.getElementById('baseJhIncome').value;
-  currentBaseline.income.monicaMonthlyTakeHome = +document.getElementById('baseMonIncome').value;
+  currentBaseline.income.jhCurrentAnnualBaseSalary = +document.getElementById('baseJhSalary').value;
+  currentBaseline.income.monicaAnnualBaseSalary = +document.getElementById('baseMonSalary').value;
+  currentBaseline.income.baseSalaryTaxRate = +document.getElementById('baseSalaryTax').value / 100;
   currentBaseline.income.auroraAnnualRsuValue = +document.getElementById('baseAuroraRsu').value;
   currentBaseline.phases.phase1DurationMonths = +document.getElementById('baseP1Duration').value;
 }
@@ -51,6 +57,7 @@ function updateBaselineSummary() {
   document.getElementById('assumpPortfolio').textContent = fmt(household.currentPortfolio);
   document.getElementById('assumpExpenses').textContent = '$' + fmtInt(household.monthlyExpenses) + '/mo';
   document.getElementById('assumpMultiple').textContent = household.fiMultiple + 'x';
+  document.getElementById('assumpSalaryTax').textContent = Math.round(currentBaseline.income.baseSalaryTaxRate * 100) + '%';
   document.getElementById('assumpPhase1').textContent =
     currentBaseline.phases.phase1DurationMonths + (currentBaseline.phases.phase1DurationMonths === 1 ? ' month' : ' months');
 }
@@ -58,10 +65,10 @@ function updateBaselineSummary() {
 function initializeControls() {
   const defaults = CONFIG.scenarioDefaults;
   syncBaselineInputs();
-  document.getElementById('taxRate').value = defaults.auroraRsuTaxRatePct;
+  document.getElementById('taxRate').value = defaults.rsuTaxRatePct;
   document.getElementById('gapMo').value = defaults.jobGapMonths;
-  document.getElementById('newBase').value = defaults.futureJhMonthlyBaseTakeHome;
-  document.getElementById('newRsu').value = defaults.futureAnnualRsuAfterTax;
+  document.getElementById('newBase').value = defaults.futureJhAnnualBaseSalary;
+  document.getElementById('newRsu').value = defaults.futureAnnualRsuValue;
   document.getElementById('annRet').value = defaults.annualInvestmentReturnPct;
   document.getElementById('retExp').value = currentBaseline.household.annualRetirementExpenseTarget;
   document.getElementById('fiTargetLabel').textContent =
@@ -161,18 +168,18 @@ function run() {
 
   document.getElementById('taxRateVal').textContent = Math.round(tax * 100) + '%';
   document.getElementById('gapMoVal').textContent = gap === 0 ? 'No gap' : gap + ' months';
-  document.getElementById('newBaseVal').textContent = '$' + nb.toLocaleString();
-  document.getElementById('newRsuVal').textContent = nr === 0 ? '$0' : '$' + Math.round(nr / 1000) + 'k';
+  document.getElementById('newBaseVal').textContent = fmtAnnual(nb);
+  document.getElementById('newRsuVal').textContent = fmtAnnual(nr);
   document.getElementById('annRetVal').textContent = +document.getElementById('annRet').value + '%';
-  document.getElementById('retExpVal').textContent = '$' + Math.round(re / 1000) + 'k';
+  document.getElementById('retExpVal').textContent = fmtAnnual(re);
 
   const projection = calculateProjection({
     baseline: currentBaseline,
     scenario: {
-      auroraRsuTaxRate: tax,
+      rsuTaxRate: tax,
       jobGapMonths: gap,
-      futureJhMonthlyBaseTakeHome: nb,
-      futureAnnualRsuAfterTax: nr,
+      futureJhAnnualBaseSalary: nb,
+      futureAnnualRsuValue: nr,
       annualInvestmentReturn: ret,
       annualRetirementExpenses: re
     }
@@ -214,7 +221,7 @@ function run() {
 ['taxRate', 'gapMo', 'newBase', 'newRsu', 'annRet', 'retExp'].forEach(id =>
   document.getElementById(id).addEventListener('input', run)
 );
-['basePortfolio', 'baseExpenses', 'baseJhAge', 'baseFiMultiple', 'baseJhIncome', 'baseMonIncome', 'baseAuroraRsu', 'baseP1Duration'].forEach(id =>
+['basePortfolio', 'baseExpenses', 'baseJhAge', 'baseFiMultiple', 'baseJhSalary', 'baseMonSalary', 'baseSalaryTax', 'baseAuroraRsu', 'baseP1Duration'].forEach(id =>
   document.getElementById(id).addEventListener('input', run)
 );
 

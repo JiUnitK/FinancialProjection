@@ -17,8 +17,9 @@
         fiMultiple: 25
       },
       income: {
-        jhCurrentMonthlyBaseTakeHome: 10590,
-        monicaMonthlyTakeHome: 4800,
+        baseSalaryTaxRate: 0.35,
+        jhCurrentAnnualBaseSalary: 195508,
+        monicaAnnualBaseSalary: 88615,
         auroraAnnualRsuValue: 228228
       },
       phases: {
@@ -27,10 +28,10 @@
     },
     // Scenario defaults seed the slider values for what-if exploration.
     scenarioDefaults: {
-      auroraRsuTaxRatePct: 35,
+      rsuTaxRatePct: 35,
       jobGapMonths: 6,
-      futureJhMonthlyBaseTakeHome: 9000,
-      futureAnnualRsuAfterTax: 80000,
+      futureJhAnnualBaseSalary: 166154,
+      futureAnnualRsuValue: 123077,
       annualInvestmentReturnPct: 7
     }
   };

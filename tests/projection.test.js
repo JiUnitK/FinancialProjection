@@ -3,26 +3,42 @@ const assert = require('node:assert/strict');
 
 const { CONFIG } = require('../config.js');
 const {
+  calculateMonthlyBaseTakeHome,
   calculatePhaseMonthlySavings,
   calculateProjection
 } = require('../projection.js');
 
 function createDefaultScenario(overrides = {}) {
   return {
-    auroraRsuTaxRate: CONFIG.scenarioDefaults.auroraRsuTaxRatePct / 100,
+    rsuTaxRate: CONFIG.scenarioDefaults.rsuTaxRatePct / 100,
     jobGapMonths: CONFIG.scenarioDefaults.jobGapMonths,
-    futureJhMonthlyBaseTakeHome: CONFIG.scenarioDefaults.futureJhMonthlyBaseTakeHome,
-    futureAnnualRsuAfterTax: CONFIG.scenarioDefaults.futureAnnualRsuAfterTax,
+    futureJhAnnualBaseSalary: CONFIG.scenarioDefaults.futureJhAnnualBaseSalary,
+    futureAnnualRsuValue: CONFIG.scenarioDefaults.futureAnnualRsuValue,
     annualInvestmentReturn: CONFIG.scenarioDefaults.annualInvestmentReturnPct / 100,
     annualRetirementExpenses: CONFIG.baseline.household.annualRetirementExpenseTarget,
     ...overrides
   };
 }
 
+test('annual pre-tax base salary converts to monthly take-home', () => {
+  assert.equal(
+    Math.round(calculateMonthlyBaseTakeHome(CONFIG.baseline.income.jhCurrentAnnualBaseSalary, CONFIG.baseline.income.baseSalaryTaxRate)),
+    10590
+  );
+  assert.equal(
+    Math.round(calculateMonthlyBaseTakeHome(CONFIG.scenarioDefaults.futureJhAnnualBaseSalary, CONFIG.baseline.income.baseSalaryTaxRate)),
+    9000
+  );
+});
+
 test('phase monthly savings match the current baseline assumptions', () => {
   const result = calculatePhaseMonthlySavings(CONFIG.baseline, createDefaultScenario());
 
-  assert.equal(Math.round(result.rsuNetMonthly), 12362);
+  assert.equal(Math.round(result.jhCurrentMonthlyBaseTakeHome), 10590);
+  assert.equal(Math.round(result.monicaMonthlyBaseTakeHome), 4800);
+  assert.equal(Math.round(result.futureJhMonthlyBaseTakeHome), 9000);
+  assert.equal(Math.round(result.auroraRsuNetMonthly), 12362);
+  assert.equal(Math.round(result.futureRsuNetMonthly), 6667);
   assert.equal(Math.round(result.phase1MonthlySavings), 15874);
   assert.equal(Math.round(result.phase2MonthlySavings), -7078);
   assert.equal(Math.round(result.phase3MonthlySavings), 8589);
