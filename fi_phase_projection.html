@@ -67,6 +67,33 @@
   .ctrl-row { display: flex; align-items: center; gap: 8px; }
   .ctrl-row input[type=range] { flex: 1; accent-color: var(--green); }
   .ctrl-row .val { font-size: 13px; font-weight: 500; color: var(--text-primary); min-width: 72px; text-align: right; }
+  .section-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .section-note { font-size: 12px; color: var(--text-secondary); }
+  .input-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 760px) { .input-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .input-grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input {
+    width: 100%;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    padding: 0.7rem 0.75rem;
+    font-size: 14px;
+  }
+  .assump-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1rem; }
+  @media (max-width: 760px) { .assump-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .assump-grid { grid-template-columns: 1fr; } }
+  .assump {
+    background: var(--bg-secondary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 0.9rem;
+  }
+  .assump .al { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .assump .av { font-size: 16px; font-weight: 500; }
 
   .pcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
   @media (max-width: 560px) { .pcards { grid-template-columns: 1fr; } }
@@ -99,7 +126,53 @@
 
   <div class="card">
     <div class="sec">
-      <h2>Income assumptions</h2>
+      <div class="section-title">
+        <h2>Baseline settings</h2>
+        <div class="section-note">Current reality for this browser session. Update `config.js` to persist changes.</div>
+      </div>
+      <div class="input-grid">
+        <div class="field">
+          <label for="basePortfolio">Current portfolio</label>
+          <input type="number" id="basePortfolio" min="0" step="10000">
+        </div>
+        <div class="field">
+          <label for="baseExpenses">Monthly expenses</label>
+          <input type="number" id="baseExpenses" min="0" step="100">
+        </div>
+        <div class="field">
+          <label for="baseJhAge">Ji-hoon current age</label>
+          <input type="number" id="baseJhAge" min="0" step="1">
+        </div>
+        <div class="field">
+          <label for="baseFiMultiple">FI multiple</label>
+          <input type="number" id="baseFiMultiple" min="1" step="1">
+        </div>
+        <div class="field">
+          <label for="baseJhIncome">Ji-hoon current monthly base</label>
+          <input type="number" id="baseJhIncome" min="0" step="100">
+        </div>
+        <div class="field">
+          <label for="baseMonIncome">Monica monthly take-home</label>
+          <input type="number" id="baseMonIncome" min="0" step="100">
+        </div>
+        <div class="field">
+          <label for="baseAuroraRsu">Aurora annual RSU value</label>
+          <input type="number" id="baseAuroraRsu" min="0" step="1000">
+        </div>
+        <div class="field">
+          <label for="baseP1Duration">Phase 1 duration (months)</label>
+          <input type="number" id="baseP1Duration" min="0" step="1">
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="sec">
+      <div class="section-title">
+        <h2>Scenario controls</h2>
+        <div class="section-note">What-if changes stay separate from the baseline snapshot above.</div>
+      </div>
       <div class="ctrl-grid">
         <div class="ctrl">
           <label>Aurora RSU tax rate</label>
@@ -123,7 +196,7 @@
     <hr>
 
     <div class="sec" style="margin-bottom:0">
-      <h2>Portfolio assumptions</h2>
+      <h2>Portfolio and FI assumptions</h2>
       <div class="ctrl-grid">
         <div class="ctrl">
           <label>Annual investment return</label>
@@ -135,6 +208,13 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="assump-grid">
+    <div class="assump"><div class="al">Baseline portfolio</div><div class="av" id="assumpPortfolio">$2.10M</div></div>
+    <div class="assump"><div class="al">Baseline expenses</div><div class="av" id="assumpExpenses">$11,878/mo</div></div>
+    <div class="assump"><div class="al">FI multiple</div><div class="av" id="assumpMultiple">25x</div></div>
+    <div class="assump"><div class="al">Phase 1 length</div><div class="av" id="assumpPhase1">3 months</div></div>
   </div>
 
   <h2>Phase breakdown</h2>
@@ -183,6 +263,9 @@
 const { CONFIG } = window.FIProjectionConfig;
 const { calculateProjection } = window.FIProjection;
 const ST = { p1f: 0, p3f: 0, gap: CONFIG.scenarioDefaults.jobGapMonths };
+const currentBaseline = JSON.parse(JSON.stringify(CONFIG.baseline));
+const phaseLabels = document.querySelectorAll('.pcard .pl');
+const phaseNotes = document.querySelectorAll('.pcard .ps');
 
 function fmt(n) {
   const s = n < 0 ? '-' : '';
@@ -197,20 +280,59 @@ function fmtMo(n) {
 
 let ch = null;
 
+function fmtInt(n) {
+  return Math.round(n).toLocaleString();
+}
+
+function syncBaselineInputs() {
+  document.getElementById('basePortfolio').value = currentBaseline.household.currentPortfolio;
+  document.getElementById('baseExpenses').value = currentBaseline.household.monthlyExpenses;
+  document.getElementById('baseJhAge').value = currentBaseline.household.jhCurrentAge;
+  document.getElementById('baseFiMultiple').value = currentBaseline.household.fiMultiple;
+  document.getElementById('baseJhIncome').value = currentBaseline.income.jhCurrentMonthlyBaseTakeHome;
+  document.getElementById('baseMonIncome').value = currentBaseline.income.monicaMonthlyTakeHome;
+  document.getElementById('baseAuroraRsu').value = currentBaseline.income.auroraAnnualRsuValue;
+  document.getElementById('baseP1Duration').value = currentBaseline.phases.phase1DurationMonths;
+}
+
+function applyBaselineInputs() {
+  currentBaseline.household.currentPortfolio = +document.getElementById('basePortfolio').value;
+  currentBaseline.household.monthlyExpenses = +document.getElementById('baseExpenses').value;
+  currentBaseline.household.jhCurrentAge = +document.getElementById('baseJhAge').value;
+  currentBaseline.household.fiMultiple = +document.getElementById('baseFiMultiple').value;
+  currentBaseline.income.jhCurrentMonthlyBaseTakeHome = +document.getElementById('baseJhIncome').value;
+  currentBaseline.income.monicaMonthlyTakeHome = +document.getElementById('baseMonIncome').value;
+  currentBaseline.income.auroraAnnualRsuValue = +document.getElementById('baseAuroraRsu').value;
+  currentBaseline.phases.phase1DurationMonths = +document.getElementById('baseP1Duration').value;
+}
+
+function updateBaselineSummary() {
+  const household = currentBaseline.household;
+  document.getElementById('fiTargetLabel').textContent = 'FI target (' + household.fiMultiple + 'x expenses)';
+  document.getElementById('assumpPortfolio').textContent = fmt(household.currentPortfolio);
+  document.getElementById('assumpExpenses').textContent = '$' + fmtInt(household.monthlyExpenses) + '/mo';
+  document.getElementById('assumpMultiple').textContent = household.fiMultiple + 'x';
+  document.getElementById('assumpPhase1').textContent =
+    currentBaseline.phases.phase1DurationMonths + (currentBaseline.phases.phase1DurationMonths === 1 ? ' month' : ' months');
+}
+
 function initializeControls() {
   const defaults = CONFIG.scenarioDefaults;
+  syncBaselineInputs();
   document.getElementById('taxRate').value = defaults.auroraRsuTaxRatePct;
   document.getElementById('gapMo').value = defaults.jobGapMonths;
   document.getElementById('newBase').value = defaults.futureJhMonthlyBaseTakeHome;
   document.getElementById('newRsu').value = defaults.futureAnnualRsuAfterTax;
   document.getElementById('annRet').value = defaults.annualInvestmentReturnPct;
-  document.getElementById('retExp').value = CONFIG.baseline.household.annualRetirementExpenseTarget;
+  document.getElementById('retExp').value = currentBaseline.household.annualRetirementExpenseTarget;
   document.getElementById('fiTargetLabel').textContent =
     'FI target (' + CONFIG.baseline.household.fiMultiple + '× expenses)';
 }
 
 function run() {
-  const household = CONFIG.baseline.household;
+  applyBaselineInputs();
+  updateBaselineSummary();
+  const household = currentBaseline.household;
   const tax = +document.getElementById('taxRate').value / 100;
   const gap = +document.getElementById('gapMo').value;
   const nb  = +document.getElementById('newBase').value;
@@ -226,7 +348,7 @@ function run() {
   document.getElementById('retExpVal').textContent  = '$' + Math.round(re / 1000) + 'k';
 
   const projection = calculateProjection({
-    baseline: CONFIG.baseline,
+    baseline: currentBaseline,
     scenario: {
       auroraRsuTaxRate: tax,
       jobGapMonths: gap,
@@ -241,6 +363,10 @@ function run() {
   const p2mo = projection.phaseSavings.phase2MonthlySavings;
   const p3mo = projection.phaseSavings.phase3MonthlySavings;
 
+  phaseLabels[0].textContent = 'Phase 1 - current role';
+  phaseNotes[0].textContent =
+    'Current household income mix (' + currentBaseline.phases.phase1DurationMonths +
+    (currentBaseline.phases.phase1DurationMonths === 1 ? ' month)' : ' months)');
   document.getElementById('p1v').textContent = fmtMo(p1mo);
   document.getElementById('p2v').textContent = gap === 0 ? 'N/A (no gap)' : fmtMo(p2mo);
   document.getElementById('p2s').textContent = gap === 0
@@ -341,6 +467,9 @@ function run() {
 }
 
 ['taxRate', 'gapMo', 'newBase', 'newRsu', 'annRet', 'retExp'].forEach(id =>
+  document.getElementById(id).addEventListener('input', run)
+);
+['basePortfolio', 'baseExpenses', 'baseJhAge', 'baseFiMultiple', 'baseJhIncome', 'baseMonIncome', 'baseAuroraRsu', 'baseP1Duration'].forEach(id =>
   document.getElementById(id).addEventListener('input', run)
 );
 initializeControls();

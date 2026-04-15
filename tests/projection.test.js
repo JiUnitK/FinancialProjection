@@ -67,3 +67,18 @@ test('large retirement spending can keep FI outside the 15-year projection windo
   assert.equal(result.ageAtFi, null);
   assert.equal(result.fallbackAgeUpperBound, 48);
 });
+
+test('baseline overrides affect the target and phase timing', () => {
+  const customBaseline = JSON.parse(JSON.stringify(CONFIG.baseline));
+  customBaseline.household.fiMultiple = 30;
+  customBaseline.phases.phase1DurationMonths = 5;
+
+  const result = calculateProjection({
+    baseline: customBaseline,
+    scenario: createDefaultScenario()
+  });
+
+  assert.equal(result.fiTarget, 4500000);
+  assert.equal(result.phaseFractions.phase1, 5 / 12);
+  assert.equal(result.phaseFractions.phase3Start, 11 / 12);
+});

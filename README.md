@@ -26,9 +26,11 @@ The goal is not to build a generic finance app. The goal is to maintain a tool t
 
 ## Current State
 
-Right now the project is a static, browser-based calculator implemented in a single HTML file:
+Right now the project is a lightweight, browser-based calculator with a small shared JavaScript core:
 
-- [fi_phase_projection.html](/f:/Projects/FinancialProjection/fi_phase_projection.html)
+- [fi_phase_projection.html](/f:/Projects/FinancialProjection/fi_phase_projection.html): browser UI
+- [config.js](/f:/Projects/FinancialProjection/config.js): centralized baseline assumptions and scenario defaults
+- [projection.js](/f:/Projects/FinancialProjection/projection.js): pure projection logic used by both the app and the tests
 
 It models a phase-based path to financial independence, with assumptions for:
 
@@ -43,9 +45,15 @@ It models a phase-based path to financial independence, with assumptions for:
 
 The calculator plots projected portfolio growth against an FI target and shows how different assumptions affect the estimated years to financial independence.
 
+Phase 1 and Phase 3 of the roadmap are now complete: baseline financial assumptions live in a dedicated config, and the UI clearly separates baseline settings from scenario controls.
+
 ## Repository Layout
 
-- [fi_phase_projection.html](/f:/Projects/FinancialProjection/fi_phase_projection.html): current interactive calculator
+- [fi_phase_projection.html](/f:/Projects/FinancialProjection/fi_phase_projection.html): current interactive calculator UI
+- [config.js](/f:/Projects/FinancialProjection/config.js): centralized household baseline data and scenario defaults
+- [projection.js](/f:/Projects/FinancialProjection/projection.js): reusable projection engine
+- [tests/projection.test.js](/f:/Projects/FinancialProjection/tests/projection.test.js): regression tests for projection math
+- [package.json](/f:/Projects/FinancialProjection/package.json): test command configuration
 - [docs/roadmap.md](/f:/Projects/FinancialProjection/docs/roadmap.md): planned refactor and maintenance direction
 - [reference](/f:/Projects/FinancialProjection/reference): monthly budget exports and asset snapshots used as source material for updates
 
@@ -86,11 +94,11 @@ The test suite uses Node's built-in test runner and covers the core projection m
 The intended workflow is simple:
 
 1. Review the latest monthly budget and asset snapshot files in [reference](/f:/Projects/FinancialProjection/reference).
-2. Update the calculator's baseline assumptions to match current reality.
+2. Update the baseline values in [config.js](/f:/Projects/FinancialProjection/config.js) to match current reality.
 3. Open the calculator and test one or more what-if scenarios.
 4. Compare how those scenarios change the FI target gap and estimated timeline.
 
-At the moment, baseline values are still hard-coded directly in the HTML/JavaScript. That means updates are manual. The roadmap documents the plan to centralize assumptions and make recurring updates much easier.
+Baseline values are now centralized, but updates are still manual. The roadmap below tracks the remaining work to make future updates easier and the app easier to maintain.
 
 ## Design Principles
 
@@ -106,13 +114,45 @@ It is intentionally personal rather than generic. The value comes from being clo
 
 ## Roadmap
 
-The planned next steps are documented in [docs/roadmap.md](/f:/Projects/FinancialProjection/docs/roadmap.md). In short, the project is headed toward:
+The detailed plan is documented in [docs/roadmap.md](/f:/Projects/FinancialProjection/docs/roadmap.md). Current progress:
 
-- centralized financial assumptions
-- separation of projection logic from UI code
-- clearer distinction between baseline household data and what-if scenario controls
-- splitting the single HTML file into maintainable files
-- a cleaner workflow for updating the tool from monthly budget reviews
+### Phase 1: Centralize Financial Assumptions
+
+- [x] Identify every hard-coded financial assumption in the current tool
+- [x] Create a single config object or config file for baseline values
+- [x] Move values like portfolio, recurring expenses, income assumptions, ages, and phase defaults into that config
+- [x] Update the app to read from the centralized config instead of inline constants
+- [x] Document which values represent current reality versus scenario defaults
+
+### Phase 2: Separate Projection Logic From UI
+
+- [x] Extract the projection math into pure functions
+- [x] Define clean inputs for baseline profile data and scenario controls
+- [x] Have the UI layer call the projection engine and render returned results
+- [x] Keep formatting helpers separate from core calculations where practical
+
+### Phase 3: Separate Baseline Settings From Scenario Controls
+
+- [x] Define which values are baseline settings and which are scenario controls
+- [x] Add a settings area or equivalent UI for baseline inputs
+- [x] Keep sliders or quick controls for scenario tuning
+- [x] Surface currently hidden assumptions like expenses, current portfolio, FI multiple, and phase timing
+- [x] Make the displayed assumptions easy to inspect before interpreting the output
+
+### Phase 4: Break The App Into Maintainable Files
+
+- [ ] Split the current page into `index.html`, `styles.css`, and `app.js`
+- [x] Move baseline data into `config.js` or a similar dedicated file
+- [x] Preserve the current lightweight local workflow
+- [ ] Keep the file layout simple enough that future changes still feel low-friction
+
+### Phase 5: Improve The Data Update Workflow
+
+- [x] Define a simple manual update workflow from monthly budget reviews into the config
+- [ ] Identify the minimum values that should be refreshed regularly
+- [ ] Optionally explore lightweight import support for CSV-derived values
+- [ ] Avoid full automation unless it clearly improves the workflow
+- [ ] Document how to refresh the tool after each budgeting cycle
 
 ## Notes
 
