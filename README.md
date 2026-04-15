@@ -28,7 +28,9 @@ The goal is not to build a generic finance app. The goal is to maintain a tool t
 
 Right now the project is a lightweight, browser-based calculator with a small shared JavaScript core:
 
-- [fi_phase_projection.html](/f:/Projects/FinancialProjection/fi_phase_projection.html): browser UI
+- [index.html](/f:/Projects/FinancialProjection/index.html): browser UI
+- [styles.css](/f:/Projects/FinancialProjection/styles.css): UI styles
+- [app.js](/f:/Projects/FinancialProjection/app.js): browser interaction and chart rendering
 - [config.js](/f:/Projects/FinancialProjection/config.js): centralized baseline assumptions and scenario defaults
 - [projection.js](/f:/Projects/FinancialProjection/projection.js): pure projection logic used by both the app and the tests
 
@@ -45,11 +47,14 @@ It models a phase-based path to financial independence, with assumptions for:
 
 The calculator plots projected portfolio growth against an FI target and shows how different assumptions affect the estimated years to financial independence.
 
-Phase 1 and Phase 3 of the roadmap are now complete: baseline financial assumptions live in a dedicated config, and the UI clearly separates baseline settings from scenario controls.
+Phases 1 through 4 of the roadmap are now complete: baseline financial assumptions live in a dedicated config, projection math is isolated, the UI clearly separates baseline settings from scenario controls, and the app is split into small static files.
 
 ## Repository Layout
 
-- [fi_phase_projection.html](/f:/Projects/FinancialProjection/fi_phase_projection.html): current interactive calculator UI
+- [index.html](/f:/Projects/FinancialProjection/index.html): current interactive calculator UI
+- [styles.css](/f:/Projects/FinancialProjection/styles.css): shared styles for the calculator
+- [app.js](/f:/Projects/FinancialProjection/app.js): DOM wiring and Chart.js rendering
+- [fi_phase_projection.html](/f:/Projects/FinancialProjection/fi_phase_projection.html): compatibility redirect to `index.html`
 - [config.js](/f:/Projects/FinancialProjection/config.js): centralized household baseline data and scenario defaults
 - [projection.js](/f:/Projects/FinancialProjection/projection.js): reusable projection engine
 - [tests/projection.test.js](/f:/Projects/FinancialProjection/tests/projection.test.js): regression tests for projection math
@@ -66,7 +71,7 @@ These files are the grounding data used to keep the projection aligned with real
 
 ## How To Use It
 
-Open [fi_phase_projection.html](/f:/Projects/FinancialProjection/fi_phase_projection.html) in a browser.
+Open [index.html](/f:/Projects/FinancialProjection/index.html) in a browser.
 
 There is no build step and no backend. The current tool runs entirely client-side.
 
@@ -141,10 +146,10 @@ The detailed plan is documented in [docs/roadmap.md](/f:/Projects/FinancialProje
 
 ### Phase 4: Break The App Into Maintainable Files
 
-- [ ] Split the current page into `index.html`, `styles.css`, and `app.js`
+- [x] Split the current page into `index.html`, `styles.css`, and `app.js`
 - [x] Move baseline data into `config.js` or a similar dedicated file
 - [x] Preserve the current lightweight local workflow
-- [ ] Keep the file layout simple enough that future changes still feel low-friction
+- [x] Keep the file layout simple enough that future changes still feel low-friction
 
 ### Phase 5: Improve The Data Update Workflow
 
