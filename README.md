@@ -54,7 +54,6 @@ Phases 1 through 4 of the roadmap are now complete: baseline financial assumptio
 - [index.html](/f:/Projects/FinancialProjection/index.html): current interactive calculator UI
 - [styles.css](/f:/Projects/FinancialProjection/styles.css): shared styles for the calculator
 - [app.js](/f:/Projects/FinancialProjection/app.js): DOM wiring and Chart.js rendering
-- [fi_phase_projection.html](/f:/Projects/FinancialProjection/fi_phase_projection.html): compatibility redirect to `index.html`
 - [config.js](/f:/Projects/FinancialProjection/config.js): centralized household baseline data and scenario defaults
 - [projection.js](/f:/Projects/FinancialProjection/projection.js): reusable projection engine
 - [tests/projection.test.js](/f:/Projects/FinancialProjection/tests/projection.test.js): regression tests for projection math

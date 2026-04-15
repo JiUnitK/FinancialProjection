@@ -101,7 +101,7 @@ The codebase becomes easier to navigate and maintain without adding unnecessary 
 
 ### Status
 
-Complete. The browser app is now split into `index.html`, `styles.css`, and `app.js`, with financial assumptions in `config.js` and projection math in `projection.js`. The old `fi_phase_projection.html` file remains as a compatibility redirect.
+Complete. The browser app is now split into `index.html`, `styles.css`, and `app.js`, with financial assumptions in `config.js` and projection math in `projection.js`.
 
 ## Phase 5: Improve The Data Update Workflow
 
