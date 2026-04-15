@@ -39,7 +39,8 @@ It models a phase-based path to financial independence, with assumptions for:
 - current portfolio value
 - current household expenses
 - pre-tax base salary
-- estimated base-salary tax rate
+- federal income tax using 2026 married-filing-jointly standard deduction and brackets
+- adjustable state income tax
 - RSU compensation
 - a temporary job gap
 - a future role with different income characteristics
@@ -77,8 +78,8 @@ There is no build step and no backend. The current tool runs entirely client-sid
 
 Use the sliders to test scenario changes such as:
 
-- RSU tax treatment
 - length of a job gap
+- state income tax rate
 - future pre-tax base salary
 - future pre-tax annual RSU value
 - expected annual investment returns

@@ -46,10 +46,6 @@
           <input type="number" id="baseMonSalary" min="0" step="1000">
         </div>
         <div class="field">
-          <label for="baseSalaryTax">Base salary tax rate</label>
-          <input type="number" id="baseSalaryTax" min="0" max="100" step="1">
-        </div>
-        <div class="field">
           <label for="baseAuroraRsu">Aurora annual RSU value</label>
           <input type="number" id="baseAuroraRsu" min="0" step="1000">
         </div>
@@ -69,8 +65,8 @@
       </div>
       <div class="ctrl-grid">
         <div class="ctrl">
-          <label>RSU tax rate</label>
-          <div class="ctrl-row"><input type="range" id="taxRate" min="25" max="45" step="1"><span class="val" id="taxRateVal">35%</span></div>
+          <label>State income tax rate</label>
+          <div class="ctrl-row"><input type="range" id="stateTaxRate" min="0" max="15" step="0.25"><span class="val" id="stateTaxRateVal">5%</span></div>
         </div>
         <div class="ctrl">
           <label>Job gap duration</label>
@@ -108,7 +104,7 @@
     <div class="assump"><div class="al">Baseline portfolio</div><div class="av" id="assumpPortfolio">$2.10M</div></div>
     <div class="assump"><div class="al">Baseline expenses</div><div class="av" id="assumpExpenses">$11,878/mo</div></div>
     <div class="assump"><div class="al">FI multiple</div><div class="av" id="assumpMultiple">25x</div></div>
-    <div class="assump"><div class="al">Base salary tax</div><div class="av" id="assumpSalaryTax">35%</div></div>
+    <div class="assump"><div class="al">Federal tax model</div><div class="av" id="assumpFederalTax">2026 MFJ</div></div>
     <div class="assump"><div class="al">Phase 1 length</div><div class="av" id="assumpPhase1">3 months</div></div>
   </div>
 

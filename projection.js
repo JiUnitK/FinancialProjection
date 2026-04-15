@@ -9,37 +9,88 @@
     return Math.round(value * 10) / 10;
   }
 
-  function calculateMonthlyBaseTakeHome(annualBaseSalary, taxRate) {
-    return annualBaseSalary * (1 - taxRate) / 12;
+  function calculateFederalIncomeTax(taxableIncome, brackets) {
+    let remainingIncome = Math.max(0, taxableIncome);
+    let previousLimit = 0;
+    let tax = 0;
+
+    for (const bracket of brackets) {
+      const bracketLimit = bracket.upTo;
+      const bracketIncome =
+        bracketLimit === null
+          ? remainingIncome
+          : Math.min(remainingIncome, bracketLimit - previousLimit);
+
+      if (bracketIncome <= 0) break;
+
+      tax += bracketIncome * bracket.rate;
+      remainingIncome -= bracketIncome;
+
+      if (bracketLimit === null) break;
+      previousLimit = bracketLimit;
+    }
+
+    return tax;
+  }
+
+  function calculateAnnualTax(grossIncome, taxConfig, stateIncomeTaxRate) {
+    const taxableFederalIncome = Math.max(0, grossIncome - taxConfig.standardDeduction);
+    const federalIncomeTax = calculateFederalIncomeTax(taxableFederalIncome, taxConfig.federalBrackets);
+    const stateIncomeTax = grossIncome * stateIncomeTaxRate;
+
+    return {
+      taxableFederalIncome,
+      federalIncomeTax,
+      stateIncomeTax,
+      totalIncomeTax: federalIncomeTax + stateIncomeTax
+    };
+  }
+
+  function calculateAnnualNetIncome(grossIncome, taxConfig, stateIncomeTaxRate) {
+    const taxes = calculateAnnualTax(grossIncome, taxConfig, stateIncomeTaxRate);
+
+    return {
+      grossIncome,
+      ...taxes,
+      netIncome: grossIncome - taxes.totalIncomeTax
+    };
   }
 
   function calculatePhaseMonthlySavings(baseline, scenario) {
     const household = baseline.household;
     const income = baseline.income;
+    const tax = baseline.tax;
+    const stateIncomeTaxRate = scenario.stateIncomeTaxRate;
 
-    const jhCurrentMonthlyBaseTakeHome =
-      calculateMonthlyBaseTakeHome(income.jhCurrentAnnualBaseSalary, income.baseSalaryTaxRate);
-    const monicaMonthlyBaseTakeHome =
-      calculateMonthlyBaseTakeHome(income.monicaAnnualBaseSalary, income.baseSalaryTaxRate);
-    const futureJhMonthlyBaseTakeHome =
-      calculateMonthlyBaseTakeHome(scenario.futureJhAnnualBaseSalary, income.baseSalaryTaxRate);
-    const auroraRsuNetMonthly = income.auroraAnnualRsuValue * (1 - scenario.rsuTaxRate) / 12;
-    const futureRsuNetMonthly = scenario.futureAnnualRsuValue * (1 - scenario.rsuTaxRate) / 12;
-    const phase1MonthlySavings =
-      jhCurrentMonthlyBaseTakeHome + auroraRsuNetMonthly + monicaMonthlyBaseTakeHome - household.monthlyExpenses;
-    const phase2MonthlySavings = monicaMonthlyBaseTakeHome - household.monthlyExpenses;
-    const phase3MonthlySavings =
-      futureJhMonthlyBaseTakeHome +
-      monicaMonthlyBaseTakeHome +
-      futureRsuNetMonthly -
-      household.monthlyExpenses;
+    const phase1Income = calculateAnnualNetIncome(
+      income.jhCurrentAnnualBaseSalary + income.monicaAnnualBaseSalary + income.auroraAnnualRsuValue,
+      tax,
+      stateIncomeTaxRate
+    );
+    const phase2Income = calculateAnnualNetIncome(
+      income.monicaAnnualBaseSalary,
+      tax,
+      stateIncomeTaxRate
+    );
+    const phase3Income = calculateAnnualNetIncome(
+      scenario.futureJhAnnualBaseSalary + income.monicaAnnualBaseSalary + scenario.futureAnnualRsuValue,
+      tax,
+      stateIncomeTaxRate
+    );
+    const phase1MonthlyNetIncome = phase1Income.netIncome / 12;
+    const phase2MonthlyNetIncome = phase2Income.netIncome / 12;
+    const phase3MonthlyNetIncome = phase3Income.netIncome / 12;
+    const phase1MonthlySavings = phase1MonthlyNetIncome - household.monthlyExpenses;
+    const phase2MonthlySavings = phase2MonthlyNetIncome - household.monthlyExpenses;
+    const phase3MonthlySavings = phase3MonthlyNetIncome - household.monthlyExpenses;
 
     return {
-      jhCurrentMonthlyBaseTakeHome,
-      monicaMonthlyBaseTakeHome,
-      futureJhMonthlyBaseTakeHome,
-      auroraRsuNetMonthly,
-      futureRsuNetMonthly,
+      phase1Income,
+      phase2Income,
+      phase3Income,
+      phase1MonthlyNetIncome,
+      phase2MonthlyNetIncome,
+      phase3MonthlyNetIncome,
       phase1MonthlySavings,
       phase2MonthlySavings,
       phase3MonthlySavings
@@ -109,7 +160,9 @@
   }
 
   return {
-    calculateMonthlyBaseTakeHome,
+    calculateFederalIncomeTax,
+    calculateAnnualTax,
+    calculateAnnualNetIncome,
     calculatePhaseMonthlySavings,
     calculateProjection
   };

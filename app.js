@@ -34,7 +34,6 @@ function syncBaselineInputs() {
   document.getElementById('baseFiMultiple').value = currentBaseline.household.fiMultiple;
   document.getElementById('baseJhSalary').value = currentBaseline.income.jhCurrentAnnualBaseSalary;
   document.getElementById('baseMonSalary').value = currentBaseline.income.monicaAnnualBaseSalary;
-  document.getElementById('baseSalaryTax').value = Math.round(currentBaseline.income.baseSalaryTaxRate * 100);
   document.getElementById('baseAuroraRsu').value = currentBaseline.income.auroraAnnualRsuValue;
   document.getElementById('baseP1Duration').value = currentBaseline.phases.phase1DurationMonths;
 }
@@ -46,7 +45,6 @@ function applyBaselineInputs() {
   currentBaseline.household.fiMultiple = +document.getElementById('baseFiMultiple').value;
   currentBaseline.income.jhCurrentAnnualBaseSalary = +document.getElementById('baseJhSalary').value;
   currentBaseline.income.monicaAnnualBaseSalary = +document.getElementById('baseMonSalary').value;
-  currentBaseline.income.baseSalaryTaxRate = +document.getElementById('baseSalaryTax').value / 100;
   currentBaseline.income.auroraAnnualRsuValue = +document.getElementById('baseAuroraRsu').value;
   currentBaseline.phases.phase1DurationMonths = +document.getElementById('baseP1Duration').value;
 }
@@ -57,7 +55,7 @@ function updateBaselineSummary() {
   document.getElementById('assumpPortfolio').textContent = fmt(household.currentPortfolio);
   document.getElementById('assumpExpenses').textContent = '$' + fmtInt(household.monthlyExpenses) + '/mo';
   document.getElementById('assumpMultiple').textContent = household.fiMultiple + 'x';
-  document.getElementById('assumpSalaryTax').textContent = Math.round(currentBaseline.income.baseSalaryTaxRate * 100) + '%';
+  document.getElementById('assumpFederalTax').textContent = currentBaseline.tax.federalTaxYear + ' MFJ';
   document.getElementById('assumpPhase1').textContent =
     currentBaseline.phases.phase1DurationMonths + (currentBaseline.phases.phase1DurationMonths === 1 ? ' month' : ' months');
 }
@@ -65,7 +63,7 @@ function updateBaselineSummary() {
 function initializeControls() {
   const defaults = CONFIG.scenarioDefaults;
   syncBaselineInputs();
-  document.getElementById('taxRate').value = defaults.rsuTaxRatePct;
+  document.getElementById('stateTaxRate').value = defaults.stateIncomeTaxRatePct;
   document.getElementById('gapMo').value = defaults.jobGapMonths;
   document.getElementById('newBase').value = defaults.futureJhAnnualBaseSalary;
   document.getElementById('newRsu').value = defaults.futureAnnualRsuValue;
@@ -159,14 +157,14 @@ function run() {
   applyBaselineInputs();
   updateBaselineSummary();
 
-  const tax = +document.getElementById('taxRate').value / 100;
+  const stateTax = +document.getElementById('stateTaxRate').value / 100;
   const gap = +document.getElementById('gapMo').value;
   const nb = +document.getElementById('newBase').value;
   const nr = +document.getElementById('newRsu').value;
   const ret = +document.getElementById('annRet').value / 100;
   const re = +document.getElementById('retExp').value;
 
-  document.getElementById('taxRateVal').textContent = Math.round(tax * 100) + '%';
+  document.getElementById('stateTaxRateVal').textContent = +document.getElementById('stateTaxRate').value + '%';
   document.getElementById('gapMoVal').textContent = gap === 0 ? 'No gap' : gap + ' months';
   document.getElementById('newBaseVal').textContent = fmtAnnual(nb);
   document.getElementById('newRsuVal').textContent = fmtAnnual(nr);
@@ -176,7 +174,7 @@ function run() {
   const projection = calculateProjection({
     baseline: currentBaseline,
     scenario: {
-      rsuTaxRate: tax,
+      stateIncomeTaxRate: stateTax,
       jobGapMonths: gap,
       futureJhAnnualBaseSalary: nb,
       futureAnnualRsuValue: nr,
@@ -218,10 +216,10 @@ function run() {
   renderChart(projection);
 }
 
-['taxRate', 'gapMo', 'newBase', 'newRsu', 'annRet', 'retExp'].forEach(id =>
+['stateTaxRate', 'gapMo', 'newBase', 'newRsu', 'annRet', 'retExp'].forEach(id =>
   document.getElementById(id).addEventListener('input', run)
 );
-['basePortfolio', 'baseExpenses', 'baseJhAge', 'baseFiMultiple', 'baseJhSalary', 'baseMonSalary', 'baseSalaryTax', 'baseAuroraRsu', 'baseP1Duration'].forEach(id =>
+['basePortfolio', 'baseExpenses', 'baseJhAge', 'baseFiMultiple', 'baseJhSalary', 'baseMonSalary', 'baseAuroraRsu', 'baseP1Duration'].forEach(id =>
   document.getElementById(id).addEventListener('input', run)
 );
 
