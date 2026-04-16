@@ -5,6 +5,7 @@ const { CONFIG } = require('../config.js');
 const {
   calculateAnnualNetIncome,
   calculateFederalIncomeTax,
+  calculateTaxAdvantagedContributions,
   calculatePhaseMonthlySavings,
   calculateProjection
 } = require('../projection.js');
@@ -31,9 +32,56 @@ test('annual pre-tax income converts to annual net income through federal and st
   const result = calculateAnnualNetIncome(512351, CONFIG.baseline.tax, 0.05);
 
   assert.equal(result.taxableFederalIncome, 480151);
+  assert.equal(result.taxableStateIncome, 512351);
   assert.equal(Math.round(result.federalIncomeTax), 106560);
   assert.equal(Math.round(result.stateIncomeTax), 25618);
   assert.equal(Math.round(result.netIncome), 380173);
+});
+
+test('pre-tax contributions reduce federal and state taxable income', () => {
+  const result = calculateAnnualNetIncome(512351, CONFIG.baseline.tax, 0.05, 57750);
+
+  assert.equal(result.taxableFederalIncome, 422401);
+  assert.equal(result.taxableStateIncome, 454601);
+  assert.equal(result.preTaxDeductions, 57750);
+  assert.equal(Math.round(result.federalIncomeTax), 88080);
+  assert.equal(Math.round(result.stateIncomeTax), 22730);
+  assert.equal(Math.round(result.netIncome), 401541);
+});
+
+test('max tax-advantaged contributions use configured household limits by phase', () => {
+  const phase1 = calculateTaxAdvantagedContributions(
+    CONFIG.baseline,
+    {
+      jhBaseSalary: CONFIG.baseline.income.jhCurrentAnnualBaseSalary,
+      monicaBaseSalary: CONFIG.baseline.income.monicaAnnualBaseSalary
+    },
+    true
+  );
+  const phase2 = calculateTaxAdvantagedContributions(
+    CONFIG.baseline,
+    { monicaBaseSalary: CONFIG.baseline.income.monicaAnnualBaseSalary },
+    true
+  );
+
+  assert.deepEqual(phase1, {
+    hsa: 8750,
+    jh401k: 24500,
+    monica401k: 24500,
+    ira: 15000,
+    preTaxTotal: 57750,
+    afterTaxTotal: 15000,
+    total: 72750
+  });
+  assert.deepEqual(phase2, {
+    hsa: 8750,
+    jh401k: 0,
+    monica401k: 24500,
+    ira: 15000,
+    preTaxTotal: 33250,
+    afterTaxTotal: 15000,
+    total: 48250
+  });
 });
 
 test('phase monthly savings match the current baseline assumptions', () => {
@@ -60,6 +108,23 @@ test('projection reaches FI in the expected baseline timeframe', () => {
   assert.equal(result.labels.length, 16);
   assert.equal(result.portfolioSeries.length, 16);
   assert.equal(result.fiSeries.length, 16);
+});
+
+test('max tax-advantaged scenario improves timeline through pre-tax savings', () => {
+  const baselineResult = calculateProjection({
+    baseline: CONFIG.baseline,
+    scenario: createDefaultScenario()
+  });
+  const maxContributionResult = calculateProjection({
+    baseline: CONFIG.baseline,
+    scenario: createDefaultScenario({ maximizeTaxAdvantaged: true })
+  });
+
+  assert.equal(Math.round(maxContributionResult.phaseSavings.phase1MonthlySavings), 21584);
+  assert.equal(Math.round(maxContributionResult.phaseSavings.phase2MonthlySavings), -4917);
+  assert.equal(Math.round(maxContributionResult.phaseSavings.phase3MonthlySavings), 13751);
+  assert.equal(maxContributionResult.yearsToFi, 4.9);
+  assert.ok(maxContributionResult.yearsToFi < baselineResult.yearsToFi);
 });
 
 test('zero job gap starts phase 3 immediately after phase 1', () => {

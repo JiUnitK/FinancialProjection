@@ -33,21 +33,24 @@
     return tax;
   }
 
-  function calculateAnnualTax(grossIncome, taxConfig, stateIncomeTaxRate) {
-    const taxableFederalIncome = Math.max(0, grossIncome - taxConfig.standardDeduction);
+  function calculateAnnualTax(grossIncome, taxConfig, stateIncomeTaxRate, preTaxDeductions = 0) {
+    const taxableFederalIncome = Math.max(0, grossIncome - preTaxDeductions - taxConfig.standardDeduction);
     const federalIncomeTax = calculateFederalIncomeTax(taxableFederalIncome, taxConfig.federalBrackets);
-    const stateIncomeTax = grossIncome * stateIncomeTaxRate;
+    const taxableStateIncome = Math.max(0, grossIncome - preTaxDeductions);
+    const stateIncomeTax = taxableStateIncome * stateIncomeTaxRate;
 
     return {
       taxableFederalIncome,
+      taxableStateIncome,
+      preTaxDeductions,
       federalIncomeTax,
       stateIncomeTax,
       totalIncomeTax: federalIncomeTax + stateIncomeTax
     };
   }
 
-  function calculateAnnualNetIncome(grossIncome, taxConfig, stateIncomeTaxRate) {
-    const taxes = calculateAnnualTax(grossIncome, taxConfig, stateIncomeTaxRate);
+  function calculateAnnualNetIncome(grossIncome, taxConfig, stateIncomeTaxRate, preTaxDeductions = 0) {
+    const taxes = calculateAnnualTax(grossIncome, taxConfig, stateIncomeTaxRate, preTaxDeductions);
 
     return {
       grossIncome,
@@ -56,26 +59,78 @@
     };
   }
 
+  function calculateTaxAdvantagedContributions(baseline, incomes, maximizeTaxAdvantaged) {
+    const limits = baseline.taxAdvantaged || {};
+    const jhBaseSalary = Math.max(0, incomes.jhBaseSalary || 0);
+    const monicaBaseSalary = Math.max(0, incomes.monicaBaseSalary || 0);
+    const hsa = maximizeTaxAdvantaged && limits.hsaEligible ? limits.hsaFamilyLimit || 0 : 0;
+    const jh401k = maximizeTaxAdvantaged && limits.jhHas401k
+      ? Math.min(limits.employee401kLimit || 0, jhBaseSalary)
+      : 0;
+    const monica401k = maximizeTaxAdvantaged && limits.monicaHas401k
+      ? Math.min(limits.employee401kLimit || 0, monicaBaseSalary)
+      : 0;
+    const ira = maximizeTaxAdvantaged
+      ? (limits.iraIndividualLimit || 0) * (limits.iraEligiblePeople || 0)
+      : 0;
+
+    return {
+      hsa,
+      jh401k,
+      monica401k,
+      ira,
+      preTaxTotal: hsa + jh401k + monica401k,
+      afterTaxTotal: ira,
+      total: hsa + jh401k + monica401k + ira
+    };
+  }
+
   function calculatePhaseMonthlySavings(baseline, scenario) {
     const household = baseline.household;
     const income = baseline.income;
     const tax = baseline.tax;
     const stateIncomeTaxRate = scenario.stateIncomeTaxRate;
+    const maximizeTaxAdvantaged = Boolean(scenario.maximizeTaxAdvantaged);
+
+    const phase1Contributions = calculateTaxAdvantagedContributions(
+      baseline,
+      {
+        jhBaseSalary: income.jhCurrentAnnualBaseSalary,
+        monicaBaseSalary: income.monicaAnnualBaseSalary
+      },
+      maximizeTaxAdvantaged
+    );
+    const phase2Contributions = calculateTaxAdvantagedContributions(
+      baseline,
+      { monicaBaseSalary: income.monicaAnnualBaseSalary },
+      maximizeTaxAdvantaged
+    );
+    const phase3Contributions = calculateTaxAdvantagedContributions(
+      baseline,
+      {
+        jhBaseSalary: scenario.futureJhAnnualBaseSalary,
+        monicaBaseSalary: income.monicaAnnualBaseSalary
+      },
+      maximizeTaxAdvantaged
+    );
 
     const phase1Income = calculateAnnualNetIncome(
       income.jhCurrentAnnualBaseSalary + income.monicaAnnualBaseSalary + income.auroraAnnualRsuValue,
       tax,
-      stateIncomeTaxRate
+      stateIncomeTaxRate,
+      phase1Contributions.preTaxTotal
     );
     const phase2Income = calculateAnnualNetIncome(
       income.monicaAnnualBaseSalary,
       tax,
-      stateIncomeTaxRate
+      stateIncomeTaxRate,
+      phase2Contributions.preTaxTotal
     );
     const phase3Income = calculateAnnualNetIncome(
       scenario.futureJhAnnualBaseSalary + income.monicaAnnualBaseSalary + scenario.futureAnnualRsuValue,
       tax,
-      stateIncomeTaxRate
+      stateIncomeTaxRate,
+      phase3Contributions.preTaxTotal
     );
     const phase1MonthlyNetIncome = phase1Income.netIncome / 12;
     const phase2MonthlyNetIncome = phase2Income.netIncome / 12;
@@ -93,7 +148,10 @@
       phase3MonthlyNetIncome,
       phase1MonthlySavings,
       phase2MonthlySavings,
-      phase3MonthlySavings
+      phase3MonthlySavings,
+      phase1Contributions,
+      phase2Contributions,
+      phase3Contributions
     };
   }
 
@@ -163,6 +221,7 @@
     calculateFederalIncomeTax,
     calculateAnnualTax,
     calculateAnnualNetIncome,
+    calculateTaxAdvantagedContributions,
     calculatePhaseMonthlySavings,
     calculateProjection
   };

@@ -27,6 +27,15 @@ function fmtAnnual(n) {
   return n === 0 ? '$0' : '$' + Math.round(n / 1000) + 'k';
 }
 
+function fmtAnnualDetail(n) {
+  return '$' + Math.round(n).toLocaleString() + '/yr';
+}
+
+function fmtContributionPlan(contributions) {
+  if (contributions.total === 0) return 'Taxable surplus only';
+  return fmtAnnualDetail(contributions.total) + ' tax-advantaged';
+}
+
 function syncBaselineInputs() {
   document.getElementById('basePortfolio').value = currentBaseline.household.currentPortfolio;
   document.getElementById('baseExpenses').value = currentBaseline.household.monthlyExpenses;
@@ -58,6 +67,8 @@ function updateBaselineSummary() {
   document.getElementById('assumpFederalTax').textContent = currentBaseline.tax.federalTaxYear + ' MFJ';
   document.getElementById('assumpPhase1').textContent =
     currentBaseline.phases.phase1DurationMonths + (currentBaseline.phases.phase1DurationMonths === 1 ? ' month' : ' months');
+  document.getElementById('assumpContribLimits').textContent =
+    currentBaseline.taxAdvantaged.contributionYear + ' IRS';
 }
 
 function initializeControls() {
@@ -69,6 +80,7 @@ function initializeControls() {
   document.getElementById('newRsu').value = defaults.futureAnnualRsuValue;
   document.getElementById('annRet').value = defaults.annualInvestmentReturnPct;
   document.getElementById('retExp').value = currentBaseline.household.annualRetirementExpenseTarget;
+  document.getElementById('maxTaxAdvantaged').checked = defaults.maximizeTaxAdvantaged;
   document.getElementById('fiTargetLabel').textContent =
     'FI target (' + CONFIG.baseline.household.fiMultiple + 'x expenses)';
 }
@@ -163,6 +175,7 @@ function run() {
   const nr = +document.getElementById('newRsu').value;
   const ret = +document.getElementById('annRet').value / 100;
   const re = +document.getElementById('retExp').value;
+  const maxTaxAdvantaged = document.getElementById('maxTaxAdvantaged').checked;
 
   document.getElementById('stateTaxRateVal').textContent = +document.getElementById('stateTaxRate').value + '%';
   document.getElementById('gapMoVal').textContent = gap === 0 ? 'No gap' : gap + ' months';
@@ -170,6 +183,7 @@ function run() {
   document.getElementById('newRsuVal').textContent = fmtAnnual(nr);
   document.getElementById('annRetVal').textContent = +document.getElementById('annRet').value + '%';
   document.getElementById('retExpVal').textContent = fmtAnnual(re);
+  document.getElementById('assumpContribMode').textContent = maxTaxAdvantaged ? 'Max tax-advantaged' : 'Taxable surplus';
 
   const projection = calculateProjection({
     baseline: currentBaseline,
@@ -179,7 +193,8 @@ function run() {
       futureJhAnnualBaseSalary: nb,
       futureAnnualRsuValue: nr,
       annualInvestmentReturn: ret,
-      annualRetirementExpenses: re
+      annualRetirementExpenses: re,
+      maximizeTaxAdvantaged: maxTaxAdvantaged
     }
   });
 
@@ -190,13 +205,16 @@ function run() {
   phaseLabels[0].textContent = 'Phase 1 - current role';
   phaseNotes[0].textContent =
     'Current household income mix (' + currentBaseline.phases.phase1DurationMonths +
-    (currentBaseline.phases.phase1DurationMonths === 1 ? ' month)' : ' months)');
+    (currentBaseline.phases.phase1DurationMonths === 1 ? ' month)' : ' months)') +
+    ' - ' + fmtContributionPlan(projection.phaseSavings.phase1Contributions);
   document.getElementById('p1v').textContent = fmtMo(p1mo);
   document.getElementById('p2v').textContent = gap === 0 ? 'N/A (no gap)' : fmtMo(p2mo);
   document.getElementById('p2s').textContent = gap === 0
     ? 'No gap - proceeds directly to Phase 3'
-    : "Monica's income only (" + gap + ' months)';
+    : "Monica's income only (" + gap + ' months) - ' + fmtContributionPlan(projection.phaseSavings.phase2Contributions);
   document.getElementById('p3v').textContent = fmtMo(p3mo);
+  document.getElementById('p3s').textContent =
+    'Full household income resumes - ' + fmtContributionPlan(projection.phaseSavings.phase3Contributions);
 
   document.getElementById('fiT').textContent = fmt(projection.fiTarget);
   document.getElementById('fiG').textContent = fmt(projection.currentGap);
@@ -216,7 +234,7 @@ function run() {
   renderChart(projection);
 }
 
-['stateTaxRate', 'gapMo', 'newBase', 'newRsu', 'annRet', 'retExp'].forEach(id =>
+['stateTaxRate', 'gapMo', 'newBase', 'newRsu', 'annRet', 'retExp', 'maxTaxAdvantaged'].forEach(id =>
   document.getElementById(id).addEventListener('input', run)
 );
 ['basePortfolio', 'baseExpenses', 'baseJhAge', 'baseFiMultiple', 'baseJhSalary', 'baseMonSalary', 'baseAuroraRsu', 'baseP1Duration'].forEach(id =>

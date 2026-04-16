@@ -94,7 +94,14 @@
         </div>
         <div class="ctrl">
           <label>Annual retirement expenses</label>
-          <div class="ctrl-row"><input type="range" id="retExp" min="100000" max="250000" step="5000"><span class="val" id="retExpVal">$150k</span></div>
+          <div class="ctrl-row"><input type="range" id="retExp" min="60000" max="250000" step="5000"><span class="val" id="retExpVal">$150k</span></div>
+        </div>
+        <div class="ctrl checkbox-ctrl">
+          <label for="maxTaxAdvantaged">Contribution strategy</label>
+          <div class="check-row">
+            <input type="checkbox" id="maxTaxAdvantaged">
+            <span>Max HSA, IRA, and 401(k)</span>
+          </div>
         </div>
       </div>
     </div>
@@ -106,6 +113,8 @@
     <div class="assump"><div class="al">FI multiple</div><div class="av" id="assumpMultiple">25x</div></div>
     <div class="assump"><div class="al">Federal tax model</div><div class="av" id="assumpFederalTax">2026 MFJ</div></div>
     <div class="assump"><div class="al">Phase 1 length</div><div class="av" id="assumpPhase1">3 months</div></div>
+    <div class="assump"><div class="al">Contribution mode</div><div class="av" id="assumpContribMode">Taxable surplus</div></div>
+    <div class="assump"><div class="al">Max limits</div><div class="av" id="assumpContribLimits">2026 IRS</div></div>
   </div>
 
   <h2>Phase breakdown</h2>
@@ -113,7 +122,7 @@
     <div class="pcard pcard-phase1">
       <div class="pl">Phase 1 - now through June '26</div>
       <div class="pv" id="p1v">+$15,874/mo</div>
-      <div class="ps">Aurora base + RSU + Monica (3 months)</div>
+      <div class="ps" id="p1s">Aurora base + RSU + Monica (3 months)</div>
     </div>
     <div class="pcard pcard-phase2">
       <div class="pl">Phase 2 - job gap</div>
@@ -123,7 +132,7 @@
     <div class="pcard pcard-phase3">
       <div class="pl">Phase 3 - new role</div>
       <div class="pv" id="p3v">+$8,589/mo</div>
-      <div class="ps">Full household income resumes</div>
+      <div class="ps" id="p3s">Full household income resumes</div>
     </div>
   </div>
 

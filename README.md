@@ -10,6 +10,7 @@ The tool is especially useful for testing scenarios such as:
 - taking a lower-paying role
 - going through a temporary employment gap
 - reducing recurring expenses
+- maximizing HSA, IRA, and 401(k) contributions
 - selling the house and moving
 - planning for a larger family
 
@@ -41,6 +42,7 @@ It models a phase-based path to financial independence, with assumptions for:
 - pre-tax base salary
 - federal income tax using 2026 married-filing-jointly standard deduction and brackets
 - adjustable state income tax
+- optional max HSA, IRA, and 401(k) contribution strategy using configured annual limits
 - RSU compensation
 - a temporary job gap
 - a future role with different income characteristics
@@ -84,6 +86,7 @@ Use the sliders to test scenario changes such as:
 - future pre-tax annual RSU value
 - expected annual investment returns
 - retirement spending assumptions
+- whether to maximize HSA, IRA, and 401(k) contributions
 
 ## Testing
 
