@@ -211,7 +211,7 @@ function run() {
   document.getElementById('p2v').textContent = gap === 0 ? 'N/A (no gap)' : fmtMo(p2mo);
   document.getElementById('p2s').textContent = gap === 0
     ? 'No gap - proceeds directly to Phase 3'
-    : "Monica's income only (" + gap + ' months) - ' + fmtContributionPlan(projection.phaseSavings.phase2Contributions);
+    : 'Spouse income only (' + gap + ' months) - ' + fmtContributionPlan(projection.phaseSavings.phase2Contributions);
   document.getElementById('p3v').textContent = fmtMo(p3mo);
   document.getElementById('p3s').textContent =
     'Full household income resumes - ' + fmtContributionPlan(projection.phaseSavings.phase3Contributions);
